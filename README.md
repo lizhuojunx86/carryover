@@ -100,9 +100,10 @@ on macOS, `%APPDATA%\Claude` on Windows, `~/.config/Claude` on Linux); `~/Docume
 ## When Cowork runs out of disk
 
 Cowork runs tasks in a small Linux VM. Its `/sessions` disk is one 10 GB image file, and every task leaves a
-folder on it that nothing removes. On my Mac it held 960 of them after two months, `df` showed 9.3 of 9.8 GB
-used, and every new task failed with `ENOSPC` / `No space left on device`. Task history and output files are not
-on that disk; they live in `local-agent-mode-sessions` on the Mac side.
+folder on it that nothing removes. On my Mac it held 960 of them, `df` showed 9.3 of 9.8 GB used with 0 left,
+and the app kept warning that Cowork's folder was full. Once it is full, tasks fail with `ENOSPC` / `No space
+left on device`. Task history and output files are not on that disk; they live in `local-agent-mode-sessions`
+on the Mac side.
 
 ```
 carryover disk                                   # how full it is; writes nothing

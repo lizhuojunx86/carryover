@@ -38,7 +38,7 @@ carryover disk                        # Cowork 虚拟机会话盘满没满（见
 
 ## Cowork 磁盘满了
 
-Cowork 在一台小 Linux 虚拟机里跑任务，虚拟机的 `/sessions` 盘是一个 10 GB 的镜像文件，每个任务都在上面留一个文件夹，没人清。我的 Mac 用了两个月，里面攒了 960 个，`df` 显示 9.8 GB 用掉 9.3 GB，之后每个新任务都报 `ENOSPC`（No space left on device）。任务记录和产出文件不在这块盘上，在 Mac 这边的 `local-agent-mode-sessions` 里。
+Cowork 在一台小 Linux 虚拟机里跑任务，虚拟机的 `/sessions` 盘是一个 10 GB 的镜像文件，每个任务都在上面留一个文件夹，没人清。我的 Mac 上攒了 960 个，`df` 显示 9.8 GB 用掉 9.3 GB、剩 0，应用一直提醒 Cowork 文件夹满了。真满了以后，任务会报 `ENOSPC`（No space left on device）。任务记录和产出文件不在这块盘上，在 Mac 这边的 `local-agent-mode-sessions` 里。
 
 ```
 carryover disk                                   # 看满了没有，不写任何文件
