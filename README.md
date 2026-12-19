@@ -97,6 +97,46 @@ carryover export ~/carryover-archive # build the archive
 Defaults: `$CLAUDE_CONFIG_DIR` or `~/.claude`; the Claude app folder (`~/Library/Application Support/Claude`
 on macOS, `%APPDATA%\Claude` on Windows, `~/.config/Claude` on Linux); `~/Documents/Claude`.
 
+## When Cowork runs out of disk
+
+Cowork runs tasks in a small Linux VM. Its `/sessions` disk is one 10 GB image file, and every task leaves a
+folder on it that nothing removes. On my Mac it held 960 of them after two months, `df` showed 9.3 of 9.8 GB
+used, and every new task failed with `ENOSPC` / `No space left on device`. Task history and output files are not
+on that disk; they live in `local-agent-mode-sessions` on the Mac side.
+
+```
+carryover disk                                   # how full it is; writes nothing
+carryover disk rotate --dry-run                  # what rotate would do
+carryover disk rotate --quit-claude --relaunch   # run in Terminal: quit Claude, move the image aside, reopen
+carryover disk launchd > ~/Library/LaunchAgents/io.github.carryover.cowork-disk-rotate.plist
+```
+
+`rotate` moves the image into `~/Backups/claude-cowork-sessiondata/<time>/` next to a README on how to put it
+back, and Claude builds a fresh one the next time Cowork starts. Nothing is deleted: backups beyond `--keep`
+(default 3) are listed for you to remove when you are sure. It refuses while the VM still has the image open,
+when the backup folder is inside the Claude app folder or on another disk (that would be a 10 GB copy), and when
+it is itself running inside Claude, because quitting Claude would stop it halfway.
+
+The LaunchAgent checks at 01:37, 02:13 and 02:49. It rotates only inside 01:30–03:15, only when the last rotation
+is 30 days old or the image is 95% full, and only if no Cowork session has written anything in the last
+20 minutes. `carryover disk launchd --help` shows how to change each of those. Install and remove:
+
+```
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.github.carryover.cowork-disk-rotate.plist
+launchctl bootout  gui/$(id -u)/io.github.carryover.cowork-disk-rotate
+```
+
+Two notes from doing this by hand first:
+
+- On macOS 26 and later the image is an ASIF sparse file (it starts with `shdw`), not a raw ext4 image. The
+  `truncate -s 30G` trick from GitHub issues does not grow those, because the size the VM sees is in the
+  file's header. carryover reads that header to report how full the disk is.
+- `pgrep Claude` finds nothing when you run it from a shell inside Claude: macOS `pgrep` skips its own
+  ancestors unless you pass `-a`. Any script that checks "is Claude running" from inside a Cowork task hits this.
+
+On Windows, `carryover disk` finds `sessiondata.vhdx` but cannot tell how full it is, and `rotate` needs you to
+quit Claude yourself first. That path is untested.
+
 ## After the export
 
 - **Claude Code, same machine**: nothing to move. History is not tied to the login, so the new account can
@@ -113,7 +153,8 @@ on macOS, `%APPDATA%\Claude` on Windows, `~/.config/Claude` on Linux); `~/Docume
 
 ## Safety
 
-- Read-only. Source files are opened for reading only. The output folder must sit outside every source
+- Read-only, except `carryover disk rotate`, which moves one file (the VM session disk) and nothing else.
+  Source files are opened for reading only. The output folder must sit outside every source
   folder, and a non-empty output folder is refused unless you pass `--force`.
 - Session metadata files also hold system prompts, connector configs with server URLs, and approval
   state. carryover reads 12 named fields from them (title, dates, folders, project id, account email and the like) and
@@ -135,7 +176,8 @@ while you can still sign in.
 
 ## Status
 
-v0.1.0. Tested on macOS with Python 3.9 and 3.13, and on Linux. Windows paths are in place but untested.
+v0.2.0. Tested on macOS with Python 3.9 and 3.13, and on Linux. `disk rotate` has run on one Mac (macOS 27,
+Claude Desktop 19.x). Windows paths are in place but untested.
 The Cowork layout is what desktop builds wrote through October 2026; it is not a documented format and
 may change. Issues with a `carryover scan --json` output (remove anything private first) help a lot.
 
