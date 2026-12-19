@@ -104,6 +104,7 @@ folder on it that nothing removes. On my Mac it held 960 of them, `df` showed 9.
 and the app kept warning that Cowork's folder was full. Once it is full, tasks fail with `ENOSPC` / `No space
 left on device`. Task history and output files are not on that disk; they live in `local-agent-mode-sessions`
 on the Mac side.
+The longer story is on [dev.to](https://dev.to/lizhuojunx86/claude-coworks-vm-disk-filled-up-with-960-old-task-folders-i-moved-it-aside-instead-of-wiping-it-3a9p).
 
 ```
 carryover disk                                   # how full it is; writes nothing
